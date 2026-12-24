@@ -87,7 +87,7 @@ export default function Footer({ isLoggedIn = false }: FooterProps) {
 
         <div className="mt-10 border-t border-border pt-5">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} KickSlot. All rights reserved.
+            © 2026 KickSlot. All rights reserved.
           </p>
         </div>
       </div>
