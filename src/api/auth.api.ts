@@ -17,6 +17,9 @@ export function googleLogin(payload: { idToken: string ,role?:"ADMIN" | "PLAYER"
 }
 
 
+export function getMe(){
+    return apiClient("/auth/me")
+}
 
 //register
 

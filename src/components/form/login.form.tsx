@@ -2,8 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import {
+  Building2,
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,13 +26,40 @@ import { authValidation } from "@/validation/auth.validation";
 import { useLogin } from "@/hooks";
 import { toast } from "sonner";
 import GoogleLoginComponet from "./google.login";
+import type { TUserRole } from "@/types";
 
+const quickLoginOptions = [
+  { role: "PLAYER", label: "Player", icon: UserRound },
+  { role: "OWNER", label: "Owner", icon: Building2 },
+  { role: "ADMIN", label: "Admin", icon: ShieldCheck },
+] as const;
 
+const quickLoginAccounts: Record<
+  TUserRole,
+  { email: string | undefined; password: string | undefined }
+> = {
+  PLAYER: {
+    email: process.env.NEXT_PUBLIC_TURF_PLAYER_EMAIL,
+    password: process.env.NEXT_PUBLIC_TURF_PLAYER_PASS,
+  },
+  OWNER: {
+    email: process.env.NEXT_PUBLIC_TURF_OWNER_EMAIL,
+    password: process.env.NEXT_PUBLIC_TURF_OWNER_PASS,
+  },
+  ADMIN: {
+    email: process.env.NEXT_PUBLIC_TURF_ADMIN_EMAIL,
+    password: process.env.NEXT_PUBLIC_TURF_ADMIN_PASS,
+  },
+};
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [submitMessage, setSubmitMessage] = useState("");
+  const [quickLoginRole, setQuickLoginRole] = useState<TUserRole | null>(null);
   const { mutate: login, isPending } = useLogin();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const isBusy = isPending || quickLoginRole !== null;
+
   const form = useForm({
     defaultValues: {
       email: "",
@@ -35,44 +71,54 @@ export default function LoginForm() {
     onSubmit: ({ value }) => submitLogin(value),
   });
 
-
-
   const submitLogin = (
     credentials: { email: string; password: string },
+    quickLoginRole?: TUserRole,
   ) => {
-
     login(credentials, {
-      onSuccess: (res) => {
-        console.log(res, "login res");
-
-        toast.success(res.message || "User login successful");
-        // router.replace(getSafeRedirect(searchParams.get("redirect")));
+      onSuccess: async (res) => {
+        toast.success(
+          quickLoginRole
+            ? `Signed in as ${quickLoginRole.toLowerCase()}.`
+            : res.message || "User login successful",
+        );
+        if (quickLoginRole) {
+          await queryClient.invalidateQueries({ queryKey: ["user"] });
+          router.replace("/dashboard");
+          setQuickLoginRole(null);
+        }
       },
       onError: (error) => {
-
         const loginError = error as {
           data?: { message?: string };
           message?: string;
         };
         toast.error(
           loginError.data?.message ||
-          loginError.message ||
-          "Login failed. Please try again."
+            loginError.message ||
+            "Login failed. Please try again.",
         );
+        if (quickLoginRole) {
+          setQuickLoginRole(null);
+        }
       },
     });
   };
 
+  function handleQuickLogin(role: TUserRole) {
+    const credentials = quickLoginAccounts[role];
 
+    if (!credentials.email || !credentials.password) {
+      toast.error("Quick login credentials are not configured for this role.");
+      return;
+    }
 
-
-
-
-
-
-
-
-
+    setQuickLoginRole(role);
+    submitLogin(
+      { email: credentials.email, password: credentials.password },
+      role,
+    );
+  }
 
   return (
     <section
@@ -125,7 +171,6 @@ export default function LoginForm() {
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={(event) => {
-                      setSubmitMessage("");
                       field.handleChange(event.target.value);
                     }}
                     aria-invalid={isInvalid}
@@ -166,7 +211,6 @@ export default function LoginForm() {
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => {
-                        setSubmitMessage("");
                         field.handleChange(event.target.value);
                       }}
                       aria-invalid={isInvalid}
@@ -200,45 +244,67 @@ export default function LoginForm() {
             }}
           </form.Field>
 
-          {submitMessage && (
-            <p
-              role="status"
-              className="rounded-xl border border-primary/20 bg-primary/10 px-4 py-3 text-sm text-slate-200"
-            >
-              {submitMessage}
-            </p>
-          )}
-
           <Button
             type="submit"
-            disabled={isPending}
+            disabled={isBusy}
             className="min-h-12 w-full cursor-pointer rounded-xl font-semibold shadow-sm transition-transform hover:-translate-y-0.5"
           >
-            {isPending && <LoaderCircle
-              aria-hidden="true"
-              className="animate-spin"
-              size={18}
-            />}
+            {isPending && (
+              <LoaderCircle
+                aria-hidden="true"
+                className="animate-spin"
+                size={18}
+              />
+            )}
             {isPending ? "Signing in..." : "Sign in"}
           </Button>
 
         </FieldGroup>
       </form>
-      {/* OR Divider */}
-      <div className="my-4 flex items-center gap-3">
+
+      <div className="my-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-slate-200">Quick sign in</p>
+          <span className="text-[10px] text-slate-500">Test accounts</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {quickLoginOptions.map(({ role, label, icon: Icon }) => (
+            <Button
+              key={role}
+              type="button"
+              variant="outline"
+              disabled={
+                isBusy ||
+                !quickLoginAccounts[role].email ||
+                !quickLoginAccounts[role].password
+              }
+              onClick={() => handleQuickLogin(role)}
+              className="h-14 min-w-0 flex-col gap-1 rounded-xl border-white/10 bg-slate-950/30 px-2 text-[11px] text-slate-300 hover:bg-white/[0.06] hover:text-white"
+            >
+              {quickLoginRole === role ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-4 animate-spin"
+                />
+              ) : (
+                <Icon aria-hidden="true" size={16} />
+              )}
+              <span className="truncate">{label}</span>
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="my-3 flex items-center gap-3">
         <div className="h-px flex-1 bg-white/10" />
-        <span className="text-xs text-slate-400">
-          OR CONTINUE WITH
-        </span>
+        <span className="text-[10px] text-slate-400">OR CONTINUE WITH</span>
         <div className="h-px flex-1 bg-white/10" />
       </div>
 
-      {/* Google Register */}
       <div className="flex justify-center">
-        <GoogleLoginComponet
-        />
+        <GoogleLoginComponet />
       </div>
-      <p className="mt-5 text-center text-xs text-slate-400">
+      <p className="mt-4 text-center text-xs text-slate-400">
         New to KickSlot?{" "}
         <Link
           href="/register"

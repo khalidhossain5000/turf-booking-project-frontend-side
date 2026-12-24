@@ -82,7 +82,7 @@ export default function RegisterForm() {
           toast.success(res.message || "Registration is successfull")
 
 
-          // router.push(`/dashboard/${value.role}`)
+          router.push(`/dashboard/${value?.role?.toLowerCase()}`)
         },
         onError: (err) => {
           console.log(err, "register err")

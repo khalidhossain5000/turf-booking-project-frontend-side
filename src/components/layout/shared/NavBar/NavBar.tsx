@@ -1,24 +1,48 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowUpRight, CircleDot } from "lucide-react";
+import { ArrowUpRight, CircleDot, LoaderCircle, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+import { useGetMe, useLogout } from "@/hooks";
 import MobileNav from "./MobileNav";
-
-type NavBarProps = {
-  isLoggedIn?: boolean;
-};
 
 const publicLinks = [
   { label: "All turfs", href: "/turfs" },
   { label: "Bookings", href: "/bookings" },
 ];
 
-export default function NavBar({ isLoggedIn = false }: NavBarProps) {
+export default function NavBar() {
+  const { data, isPending } = useGetMe();
+  const user = data?.data;
+  const isLoggedIn = Boolean(user);
   const links = isLoggedIn
-    ? [...publicLinks, { label: "Dashboard", href: "/dashboard" }]
+    ? [...publicLinks, { label: "Dashboard", href: `/dashboard/${user.role.toLowerCase()}` }]
     : publicLinks;
+  const router = useRouter();
+  const { mutate: logout } = useLogout();
+  const queryClient = useQueryClient();
+
+  const handleLogout = () => {
+    logout(undefined, {
+      onSuccess: () => {
+        toast.success("Log out success");
+        queryClient.removeQueries({
+          queryKey: ["user"],
+        });
+        router.push("/login");
+      },
+      onError: () => {
+        toast.error("Log out failed");
+      },
+    });
+  };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/95">
       <div className="mx-auto grid min-h-20 max-w-7xl grid-cols-[1fr_auto] items-center gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8">
         <Link
           href="/"
@@ -54,16 +78,44 @@ export default function NavBar({ isLoggedIn = false }: NavBarProps) {
         </nav>
 
         <div className="hidden justify-self-end lg:block">
-          <Link
-            href="/register"
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Get started
-            <ArrowUpRight aria-hidden="true" size={16} />
-          </Link>
+          {isPending ? (
+            <span
+              role="status"
+              className="inline-flex h-10 items-center gap-2 px-2 text-sm text-muted-foreground"
+            >
+              <LoaderCircle
+                aria-hidden="true"
+                className="size-4 animate-spin text-primary"
+              />
+              Authenticating...
+            </span>
+          ) : isLoggedIn ? (
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleLogout}
+              className="h-10 rounded-full px-5"
+            >
+              <LogOut aria-hidden="true" />
+              Logout
+            </Button>
+          ) : (
+            <Link
+              href="/register"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Get started
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+          )}
         </div>
 
-        <MobileNav links={links} />
+        <MobileNav
+          links={links}
+          isLoggedIn={isLoggedIn}
+          isPending={isPending}
+          handleLogout={handleLogout}
+        />
       </div>
     </header>
   );

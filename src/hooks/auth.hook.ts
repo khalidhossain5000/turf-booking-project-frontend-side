@@ -1,5 +1,5 @@
-import { googleLogin, registerUser, userLogin, userLogout } from "@/api"
-import { useMutation } from "@tanstack/react-query"
+import { getMe, googleLogin, registerUser, userLogin, userLogout } from "@/api"
+import { useMutation, useQuery } from "@tanstack/react-query"
 
 export function useLogin(){
     return useMutation({
@@ -26,5 +26,16 @@ export function useRegisterUser(){
 export function useLogout(){
     return useMutation({
         mutationFn:userLogout
+    })
+}
+
+
+
+
+export function useGetMe(){
+    return useQuery({
+        queryKey:["user"],
+        queryFn:getMe,
+        retry:false
     })
 }
