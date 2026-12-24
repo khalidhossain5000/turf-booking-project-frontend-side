@@ -11,8 +11,8 @@ import { useGetMe, useLogout } from "@/hooks";
 import MobileNav from "./MobileNav";
 
 const publicLinks = [
-  { label: "All turfs", href: "/turfs" },
-  { label: "Bookings", href: "/bookings" },
+  { label: "All turfs", href: "/all-turfs" }
+
 ];
 
 export default function NavBar() {
@@ -27,7 +27,6 @@ export default function NavBar() {
   const queryClient = useQueryClient();
 
 
-  console.log(data,"use get me")
   const handleLogout = () => {
     logout(undefined, {
       onSuccess: () => {
