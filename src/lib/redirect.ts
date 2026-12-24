@@ -1,6 +1,6 @@
 const DEFAULT_REDIRECT = "/";
 
-const BLOCKED_PREFIXES = ["/login", "/register", "/select-role","/verify-account", "/unauthorized"];
+const BLOCKED_PREFIXES = ["/login", "/register", "/unauthorized"];
 
 export const getSafeRedirect = (
   redirect: string | null | undefined,
