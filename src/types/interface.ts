@@ -12,3 +12,8 @@ export interface ICreateBooking {
     startHour: number;
     endHour: number;
 }
+
+export interface IBookingPaginationParams {
+    page?: number;
+    limit?: number;
+}

@@ -26,6 +26,8 @@ export default function NavBar() {
   const { mutate: logout } = useLogout();
   const queryClient = useQueryClient();
 
+
+  console.log(data,"use get me")
   const handleLogout = () => {
     logout(undefined, {
       onSuccess: () => {
