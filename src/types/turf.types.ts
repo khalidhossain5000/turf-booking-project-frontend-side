@@ -14,12 +14,10 @@ export type TTurf = {
 
 
 
- type TSportType = "FOOTBALL" | "CRICKET" | "BADMINTON";
+ export type TSportType = "FOOTBALL" | "CRICKET" | "BADMINTON";
 
-// Data needed to create a turf
-export interface ICreateTurf {
-  data:{
-    name: string;
+ export interface ITurfData {
+   name: string;
   city: string;
   area: string;
   address: string;
@@ -28,9 +26,29 @@ export interface ICreateTurf {
   pricePerHour: number;
   openHour: number;
   closeHour: number;
-  },
-  image:File
 }
 
-// Data for updating a turf: any field can be skipped
-export type IUpdateTurfPayload = Partial<ICreateTurf>;
+ export interface ICreateTurf {
+   data: ITurfData;
+   image: File;
+ }
+
+ export interface ITurfDetails {
+   id: string;
+   name: string;
+   city: string;
+   area: string;
+   address: string;
+   description: string | null;
+   sportTypes: TSportType[];
+   pricePerHour: number;
+   openHour: number;
+   closeHour: number;
+   imageUrl: string | null;
+   isActive: boolean;
+ }
+
+ export type IUpdateTurfPayload = {
+   data: Partial<ITurfData>;
+   image?: File;
+ };

@@ -1,4 +1,5 @@
 import { addTurf, deleteTurf, getAllTurfs, getMyTurfs, getTurfDetails, getTurfSlots, updateTurf } from "@/api"
+import type { IUpdateTurfPayload } from "@/types"
 import { IQueryParams } from "@/types/interface"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -28,6 +29,29 @@ export function useDeleteTurf() {
     })
 }
 
+type UpdateTurfVariables = {
+    id: string;
+    payload: IUpdateTurfPayload;
+}
+
+export function useUpdateTurf() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: ({ id, payload }: UpdateTurfVariables) =>
+            updateTurf(payload, id),
+        onSuccess: async (_result, { id }) => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["all-turfs"] }),
+                queryClient.invalidateQueries({ queryKey: ["my-turfs"] }),
+                queryClient.invalidateQueries({
+                    queryKey: ["turf-details", id],
+                }),
+            ])
+        },
+    })
+}
+
 
 
 export function useGetAllTurf(params: IQueryParams = {}) {
@@ -37,7 +61,10 @@ export function useGetAllTurf(params: IQueryParams = {}) {
     })
 }
 
-export function useGetMyTurfs(page = 1, limit = 10) {
+export function useGetMyTurfs({
+    page = 1,
+    limit = 10,
+}: Pick<IQueryParams, "page" | "limit"> = {}) {
     const pagination = { page, limit }
 
     return useQuery({
