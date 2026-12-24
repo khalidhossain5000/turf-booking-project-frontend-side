@@ -132,7 +132,7 @@ const AllTurfs = () => {
                     ))}
                   </div>
                   <Link
-                    href={`/turfs/${turf.id}`}
+                    href={`/all-turfs/${turf.id}`}
                     className="mt-auto rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground hover:opacity-90"
                   >
                     View slots

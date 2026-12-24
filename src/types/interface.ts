@@ -5,3 +5,10 @@ export interface IQueryParams {
     sortBy?: string;
     sortOrder?: "asc" | "desc";
 }
+
+export interface ICreateBooking {
+    turfId: string;
+    date: string;
+    startHour: number;
+    endHour: number;
+}

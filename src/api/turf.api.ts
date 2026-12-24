@@ -39,6 +39,7 @@ export function getAllTurfs(params: IQueryParams = {}) {
 }
 
 export function getTurfDetails(id:string){
+
     return apiClient(`/turfs/${id}`)
 }
 
@@ -47,7 +48,6 @@ export function getTurfDetails(id:string){
 
 
 
-
-export function getTurfSlots(id:string){
-        return apiClient(`/turfs/${id}/slots`)
+export function getTurfSlots(id: string, date: string) {
+  return apiClient(`/turfs/${id}/slots?date=${date}`);
 }
