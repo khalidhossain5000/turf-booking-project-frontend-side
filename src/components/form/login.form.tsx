@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { authValidation } from "@/validation/auth.validation";
 import { useLogin } from "@/hooks";
 import { toast } from "sonner";
+import GoogleLoginComponet from "./google.login";
 
 
 
@@ -223,7 +224,20 @@ export default function LoginForm() {
 
         </FieldGroup>
       </form>
+      {/* OR Divider */}
+      <div className="my-4 flex items-center gap-3">
+        <div className="h-px flex-1 bg-white/10" />
+        <span className="text-xs text-slate-400">
+          OR CONTINUE WITH
+        </span>
+        <div className="h-px flex-1 bg-white/10" />
+      </div>
 
+      {/* Google Register */}
+      <div className="flex justify-center">
+        <GoogleLoginComponet
+        />
+      </div>
       <p className="mt-5 text-center text-xs text-slate-400">
         New to KickSlot?{" "}
         <Link

@@ -31,6 +31,7 @@ import { useRegisterUser } from "@/hooks";
 
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import GoogleLoginComponet from "./google.login";
 
 
 
@@ -84,7 +85,7 @@ export default function RegisterForm() {
           // router.push(`/dashboard/${value.role}`)
         },
         onError: (err) => {
-          console.log(err,"register err")
+          console.log(err, "register err")
           const message =
             (err as any)?.data?.message ||
             err.message ||
@@ -371,13 +372,27 @@ export default function RegisterForm() {
                 className="animate-spin"
                 size={18}
               />
-             
+
             </>} {isPending ? "Creating account....." : "Create account"}
           </Button>
 
         </FieldGroup>
       </form>
+      {/* OR Divider */}
+      <div className="my-4 flex items-center gap-3">
+        <div className="h-px flex-1 bg-white/10" />
+        <span className="text-xs text-slate-400">
+          OR CONTINUE WITH
+        </span>
+        <div className="h-px flex-1 bg-white/10" />
+      </div>
 
+      {/* Google Register */}
+      <div className="flex justify-center">
+        <GoogleLoginComponet
+          role={form.getFieldValue("role") as "PLAYER" | "OWNER"}
+        />
+      </div>
       <p className="mt-2 text-center text-xs text-slate-400">
         Already have an account?{" "}
         <Link
