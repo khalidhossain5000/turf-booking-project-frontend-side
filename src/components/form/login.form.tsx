@@ -13,16 +13,16 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { authValidation, type LoginCredentials } from "@/validation/auth.validation";
+import { authValidation } from "@/validation/auth.validation";
+import { useLogin } from "@/hooks";
+import { toast } from "sonner";
 
-type LoginFormProps = {
-  onSubmit?: (credentials: LoginCredentials) => void | Promise<void>;
-};
 
-export default function LoginForm({ onSubmit }: LoginFormProps) {
+
+export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
-
+  const { mutate: login, isPending } = useLogin();
   const form = useForm({
     defaultValues: {
       email: "",
@@ -31,20 +31,47 @@ export default function LoginForm({ onSubmit }: LoginFormProps) {
     validators: {
       onSubmit: authValidation.loginSchema,
     },
-    onSubmit: async ({ value }) => {
-      setSubmitMessage("");
-      const credentials = authValidation.loginSchema.parse(value);
-
-      if (onSubmit) {
-        await onSubmit(credentials);
-        return;
-      }
-
-      setSubmitMessage(
-        "Your details are valid. Connect the login API to finish signing in.",
-      );
-    },
+    onSubmit: ({ value }) => submitLogin(value),
   });
+
+
+
+  const submitLogin = (
+    credentials: { email: string; password: string },
+  ) => {
+
+    login(credentials, {
+      onSuccess: (res) => {
+        console.log(res, "login res");
+
+        toast.success(res.message || "User login successful");
+        // router.replace(getSafeRedirect(searchParams.get("redirect")));
+      },
+      onError: (error) => {
+
+        const loginError = error as {
+          data?: { message?: string };
+          message?: string;
+        };
+        toast.error(
+          loginError.data?.message ||
+          loginError.message ||
+          "Login failed. Please try again."
+        );
+      },
+    });
+  };
+
+
+
+
+
+
+
+
+
+
+
 
   return (
     <section
@@ -181,31 +208,19 @@ export default function LoginForm({ onSubmit }: LoginFormProps) {
             </p>
           )}
 
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => (
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="h-10 w-full rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition-transform hover:-translate-y-0.5 hover:bg-primary/90"
-              >
-                {isSubmitting ? (
-                  <>
-                    <LoaderCircle
-                      aria-hidden="true"
-                      className="animate-spin"
-                      size={18}
-                    />
-                    Signing in...
-                  </>
-                ) : (
-                  <>
-                    Sign in
-                    <ArrowRight aria-hidden="true" size={18} />
-                  </>
-                )}
-              </Button>
-            )}
-          </form.Subscribe>
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="min-h-12 w-full cursor-pointer rounded-xl font-semibold shadow-sm transition-transform hover:-translate-y-0.5"
+          >
+            {isPending && <LoaderCircle
+              aria-hidden="true"
+              className="animate-spin"
+              size={18}
+            />}
+            {isPending ? "Signing in..." : "Sign in"}
+          </Button>
+
         </FieldGroup>
       </form>
 

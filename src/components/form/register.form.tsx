@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -24,12 +25,14 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   authValidation,
-  type RegisterCredentials,
 } from "@/validation/auth.validation";
+import { useRegisterUser } from "@/hooks";
 
-type RegisterFormProps = {
-  onSubmit?: (credentials: RegisterCredentials) => void | Promise<void>;
-};
+
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+
+
 
 const roles = [
   {
@@ -46,9 +49,12 @@ const roles = [
   },
 ] as const;
 
-export default function RegisterForm({ onSubmit }: RegisterFormProps) {
+export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
+  const { mutate: register, isPending } = useRegisterUser()
+  const router = useRouter()
+
 
   const form = useForm({
     defaultValues: {
@@ -60,29 +66,40 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
     validators: {
       onSubmit: authValidation.registerFormSchema,
     },
-    onSubmit: async ({ value }) => {
-      setSubmitMessage("");
-      const credentials = authValidation.registerSchema.parse(value);
+    onSubmit: ({ value }) => {
 
-      if (onSubmit) {
-        await onSubmit(credentials);
-        return;
+      const registerData = {
+        name: value.name,
+        email: value.email,
+        password: value.password,
+        role: value.role
       }
+      register(registerData, {
+        onSuccess: (res) => {
 
-      console.log("Register form data (password omitted):", {
-        name: credentials.name,
-        email: credentials.email,
-        role: credentials.role,
-      });
-      setSubmitMessage(
-        "Validated; the registration API is not connected yet.",
-      );
-    },
+          console.log(res, "regisrter res")
+          toast.success(res.message || "Registration is successfull")
+
+
+          // router.push(`/dashboard/${value.role}`)
+        },
+        onError: (err) => {
+          console.log(err,"register err")
+          const message =
+            (err as any)?.data?.message ||
+            err.message ||
+            "Registration failed";
+          console.log(err, "this is register error")
+          toast.error(message || "Registration failed try again")
+        }
+      })
+    }
   });
+
 
   return (
     <section
-      aria-labelledby="register-heading"
+
       className="mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-slate-900/80 p-3 shadow-2xl shadow-black/30 backdrop-blur sm:p-4"
     >
       <div className="mb-3">
@@ -105,7 +122,7 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
         onSubmit={(event) => {
           event.preventDefault();
           event.stopPropagation();
-          void form.handleSubmit();
+          form.handleSubmit();
         }}
       >
         <FieldGroup className="gap-2">
@@ -312,7 +329,7 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
                       }
                       aria-pressed={showPassword}
                       onClick={() => setShowPassword((visible) => !visible)}
-                      className="absolute inset-y-0 right-3 flex items-center text-slate-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="absolute inset-y-0 right-3 flex items-center text-slate-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff aria-hidden="true" size={18} />
@@ -341,31 +358,23 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
             </p>
           )}
 
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => (
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="h-10 w-full rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition-transform hover:-translate-y-0.5 hover:bg-primary/90"
-              >
-                {isSubmitting ? (
-                  <>
-                    <LoaderCircle
-                      aria-hidden="true"
-                      className="animate-spin"
-                      size={18}
-                    />
-                    Creating account...
-                  </>
-                ) : (
-                  <>
-                    Create account
-                    <ArrowRight aria-hidden="true" size={18} />
-                  </>
-                )}
-              </Button>
-            )}
-          </form.Subscribe>
+
+
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="min-h-11 w-full rounded-lg font-semibold cursor-pointer"
+          >
+            {isPending && <>
+              <LoaderCircle
+                aria-hidden="true"
+                className="animate-spin"
+                size={18}
+              />
+             
+            </>} {isPending ? "Creating account....." : "Create account"}
+          </Button>
+
         </FieldGroup>
       </form>
 
