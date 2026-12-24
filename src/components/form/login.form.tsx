@@ -34,25 +34,16 @@ const quickLoginOptions = [
   { role: "ADMIN", label: "Admin", icon: ShieldCheck },
 ] as const;
 
-const quickLoginAccounts: Record<
+type QuickLoginAccounts = Record<
   TUserRole,
-  { email: string | undefined; password: string | undefined }
-> = {
-  PLAYER: {
-    email: process.env.NEXT_PUBLIC_TURF_PLAYER_EMAIL,
-    password: process.env.NEXT_PUBLIC_TURF_PLAYER_PASS,
-  },
-  OWNER: {
-    email: process.env.NEXT_PUBLIC_TURF_OWNER_EMAIL,
-    password: process.env.NEXT_PUBLIC_TURF_OWNER_PASS,
-  },
-  ADMIN: {
-    email: process.env.NEXT_PUBLIC_TURF_ADMIN_EMAIL,
-    password: process.env.NEXT_PUBLIC_TURF_ADMIN_PASS,
-  },
-};
+  { email: string; password: string }
+>;
 
-export default function LoginForm() {
+export default function LoginForm({
+  quickLoginAccounts,
+}: {
+  quickLoginAccounts: QuickLoginAccounts;
+}) {
   const [showPassword, setShowPassword] = useState(false);
   const [quickLoginRole, setQuickLoginRole] = useState<TUserRole | null>(null);
   const { mutate: login, isPending } = useLogin();
@@ -75,18 +66,24 @@ export default function LoginForm() {
     credentials: { email: string; password: string },
     quickLoginRole?: TUserRole,
   ) => {
+    setQuickLoginRole(quickLoginRole ?? null);
     login(credentials, {
-      onSuccess: async (res) => {
+      onSuccess: (res) => {
+        setQuickLoginRole(null);
+        const role = quickLoginRole ?? res?.data?.role;
+
+        if (!role) {
+          toast.error("Login succeeded, but the account role was not returned.");
+          return;
+        }
+
         toast.success(
           quickLoginRole
             ? `Signed in as ${quickLoginRole.toLowerCase()}.`
             : res.message || "User login successful",
         );
-        if (quickLoginRole) {
-          await queryClient.invalidateQueries({ queryKey: ["user"] });
-          router.replace("/dashboard");
-          setQuickLoginRole(null);
-        }
+        void queryClient.invalidateQueries({ queryKey: ["user"] });
+        router.replace(`/dashboard/${role.toLowerCase()}`);
       },
       onError: (error) => {
         const loginError = error as {
@@ -98,9 +95,7 @@ export default function LoginForm() {
             loginError.message ||
             "Login failed. Please try again.",
         );
-        if (quickLoginRole) {
-          setQuickLoginRole(null);
-        }
+        setQuickLoginRole(null);
       },
     });
   };
@@ -113,11 +108,7 @@ export default function LoginForm() {
       return;
     }
 
-    setQuickLoginRole(role);
-    submitLogin(
-      { email: credentials.email, password: credentials.password },
-      role,
-    );
+    submitLogin(credentials, role);
   }
 
   return (
@@ -279,7 +270,7 @@ export default function LoginForm() {
                 !quickLoginAccounts[role].password
               }
               onClick={() => handleQuickLogin(role)}
-              className="h-14 min-w-0 flex-col gap-1 rounded-xl border-white/10 bg-slate-950/30 px-2 text-[11px] text-slate-300 hover:bg-white/[0.06] hover:text-white"
+              className="h-14 min-w-0 flex-col gap-1 rounded-xl border-white/10 bg-slate-950/30 px-2 text-[11px] text-slate-300 hover:bg-white/[0.06] hover:text-white cursor-pointer"
             >
               {quickLoginRole === role ? (
                 <LoaderCircle
