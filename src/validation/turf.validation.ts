@@ -56,6 +56,13 @@ const createTurfFormSchema = createTurfSchema.safeExtend({
     .refine((image): image is File => image !== null, "Choose a turf image"),
 });
 
+const updateTurfFormSchema = createTurfSchema.safeExtend({
+  image: z
+    .file()
+    .max(MAX_TURF_IMAGE_SIZE_BYTES, "Image must be 5 MB or smaller")
+    .optional(),
+});
+
 const updateTurfSchema = z
   .object(createTurfSchema.shape)
   .partial()
@@ -66,7 +73,9 @@ const updateTurfSchema = z
 export const turfValidation = {
   createTurfSchema,
   createTurfFormSchema,
+  updateTurfFormSchema,
   updateTurfSchema,
 };
 
 export type CreateTurfFormInput = z.input<typeof createTurfFormSchema>;
+export type UpdateTurfFormInput = z.input<typeof updateTurfFormSchema>;

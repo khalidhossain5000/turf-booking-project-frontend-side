@@ -1,5 +1,5 @@
 import apiClient from "@/lib/apiClient"
-import { ICreateTurf } from "@/types"
+import { ICreateTurf, IUpdateTurfPayload } from "@/types"
 import { IQueryParams } from "@/types/interface"
 
 export function addTurf(payload: ICreateTurf) {
@@ -14,7 +14,22 @@ export function addTurf(payload: ICreateTurf) {
 }
 
 
+export function updateTurf(payload:IUpdateTurfPayload,id:string){
+    const formData=new FormData()
 
+    if (payload.data) {
+        formData.append("data", JSON.stringify(payload.data))
+    }
+
+    if (payload.image) {
+        formData.append("image", payload.image)
+    }
+
+    return apiClient(`/turfs/${id}`, {
+        method: "PATCH",
+        body: formData
+    })
+}
 
 
 
@@ -33,7 +48,6 @@ export function getTurfDetails(id:string){
 
 
 
-
 export function getTurfSlots(id:string){
-    
+        return apiClient(`/turfs/${id}/slots`)
 }

@@ -1,4 +1,17 @@
 
+export type TTurf = {
+  id: string;
+  name: string;
+  city: string;
+  area: string;
+  imageUrl: string | null;
+  sportTypes: string[];
+  pricePerHour: number;
+  openHour: number;
+  closeHour: number;
+};
+
+
 
 
  type TSportType = "FOOTBALL" | "CRICKET" | "BADMINTON";
