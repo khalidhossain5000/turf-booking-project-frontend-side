@@ -18,7 +18,7 @@ const AuthLoading = () => {
                 </div>
 
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    Power Pulse
+                    Kick Slot
                 </p>
                 <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                     Securing your session
