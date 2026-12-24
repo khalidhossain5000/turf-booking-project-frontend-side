@@ -5,53 +5,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  CalendarDays,
   CircleDot,
-  LayoutDashboard,
   LoaderCircle,
   LogOut,
-  MapPin,
   Menu,
-  CreditCard,
-  Plus,
-  Users,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useGetMe, useLogout } from "@/hooks";
-import type { TUserRole } from "@/types";
-
-const dashboardLink = {
-  label: "Dashboard",
-  href: "/dashboard",
-  icon: LayoutDashboard,
-};
-
-const dashboardLinks: Record<
-  TUserRole,
-  { label: string; href: string; icon: typeof LayoutDashboard }[]
-> = {
-  PLAYER: [
-    dashboardLink,
-    { label: "My bookings", href: "/dashboard/bookings", icon: CalendarDays },
-  ],
-  OWNER: [
-    dashboardLink,
-    { label: "Create turf", href: "/dashboard/owner/add-turfs", icon: Plus },
-    { label: "All turfs", href: "/dashboard/turfs", icon: MapPin },
-    { label: "Bookings", href: "/dashboard/bookings", icon: CalendarDays },
-  ],
-  ADMIN: [
-    dashboardLink,
-    { label: "Manage users", href: "/dashboard/users", icon: Users },
-    { label: "All bookings", href: "/dashboard/bookings", icon: CalendarDays },
-    { label: "Payments", href: "/dashboard/payments", icon: CreditCard },
-  ],
-};
-
-const defaultDashboardLinks = [dashboardLink];
+import { getDashboardLinks } from "./dashboard-links";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -65,14 +29,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
   const { data } = useGetMe();
   const user = data?.data;
-  const links =
-    user?.role === "OWNER"
-      ? dashboardLinks.OWNER
-      : user?.role === "ADMIN"
-        ? dashboardLinks.ADMIN
-        : user?.role === "PLAYER"
-          ? dashboardLinks.PLAYER
-          : defaultDashboardLinks;
+  const roleBaseLink = user ? `/dashboard/${user.role.toLowerCase()}` : "";
+  const links = user ? getDashboardLinks(user.role, roleBaseLink) : [];
 
   function handleLogout() {
     logout(undefined, {
@@ -148,7 +106,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             {links.map(({ label, href, icon: Icon }) => {
               const isActive =
                 pathname === href ||
-                (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+                (href !== roleBaseLink && pathname.startsWith(`${href}/`));
 
               return (
                 <li key={href}>

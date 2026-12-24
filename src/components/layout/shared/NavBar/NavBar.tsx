@@ -11,6 +11,7 @@ import { useGetMe, useLogout } from "@/hooks";
 import MobileNav from "./MobileNav";
 
 const publicLinks = [
+  { label: "Home", href: "/" },
   { label: "All turfs", href: "/all-turfs" }
 
 ];
