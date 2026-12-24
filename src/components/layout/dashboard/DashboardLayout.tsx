@@ -39,7 +39,7 @@ const dashboardLinks: Record<
   ],
   OWNER: [
     dashboardLink,
-    { label: "Create turf", href: "/dashboard/turfs/create", icon: Plus },
+    { label: "Create turf", href: "/dashboard/owner/add-turfs", icon: Plus },
     { label: "All turfs", href: "/dashboard/turfs", icon: MapPin },
     { label: "Bookings", href: "/dashboard/bookings", icon: CalendarDays },
   ],
