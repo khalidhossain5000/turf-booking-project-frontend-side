@@ -31,7 +31,18 @@ export function updateTurf(payload:IUpdateTurfPayload,id:string){
     })
 }
 
+export function deleteTurf(id: string) {
+    return apiClient(`/turfs/${id}`, {
+        method: "DELETE",
+    })
+}
 
+//get current owner all turf
+export function getMyTurfs(  page = 1,
+  limit = 10,) {
+ 
+    return apiClient("/turfs/my-turfs", {  query: { page, limit } })
+}
 
 export function getAllTurfs(params: IQueryParams = {}) {
  
@@ -51,3 +62,4 @@ export function getTurfDetails(id:string){
 export function getTurfSlots(id: string, date: string) {
   return apiClient(`/turfs/${id}/slots?date=${date}`);
 }
+

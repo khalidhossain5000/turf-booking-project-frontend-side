@@ -1,4 +1,4 @@
-import { addTurf, getAllTurfs, getTurfDetails, getTurfSlots, updateTurf } from "@/api"
+import { addTurf, deleteTurf, getAllTurfs, getMyTurfs, getTurfDetails, getTurfSlots, updateTurf } from "@/api"
 import { IQueryParams } from "@/types/interface"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -8,8 +8,23 @@ export function useAddTurf() {
         mutationFn: addTurf,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["all-turfs"] })
+            queryClient.invalidateQueries({ queryKey: ["my-turfs"] })
         }
 
+    })
+}
+
+export function useDeleteTurf() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: deleteTurf,
+        onSuccess: async (_data, turfId) => {
+            await queryClient.invalidateQueries({ queryKey: ["all-turfs"] })
+            await queryClient.invalidateQueries({ queryKey: ["my-turfs"] })
+            queryClient.removeQueries({ queryKey: ["turf-details", turfId] })
+            queryClient.removeQueries({ queryKey: ["turf-slots", turfId] })
+        },
     })
 }
 
@@ -19,6 +34,15 @@ export function useGetAllTurf(params: IQueryParams = {}) {
     return useQuery({
         queryKey: ["all-turfs", params],
         queryFn: () => getAllTurfs(params)
+    })
+}
+
+export function useGetMyTurfs(page = 1, limit = 10) {
+    const pagination = { page, limit }
+
+    return useQuery({
+        queryKey: ["my-turfs", pagination],
+        queryFn: () => getMyTurfs(page, limit),
     })
 }
 
