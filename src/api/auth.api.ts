@@ -1,5 +1,12 @@
 import apiClient from "@/lib/apiClient"
-import { ILoginPayload, IRegisterPayload } from "@/types"
+import type {
+    IAdminUsersQuery,
+    IAdminUsersResponse,
+    ILoginPayload,
+    IRegisterPayload,
+    IUpdateUserStatus,
+    IUpdateUserStatusResponse,
+} from "@/types"
 
 export function userLogin(payload:ILoginPayload){
     
@@ -34,4 +41,23 @@ return apiClient("/auth/register",{
 
 export function userLogout(){
     return apiClient("/auth/logout",{method:"POST"})
+}
+
+export function getAllUsers({
+  page = 1,
+  limit = 10,
+}: IAdminUsersQuery = {}) {
+  return apiClient<IAdminUsersResponse>("/auth/users", {
+    query: { page, limit },
+  })
+}
+
+export function updateUserStatus({ userId, status }: IUpdateUserStatus) {
+  return apiClient<IUpdateUserStatusResponse>(
+    `/auth/users/${encodeURIComponent(userId)}/status`,
+    {
+      method: "PATCH",
+      body: { status },
+    },
+  )
 }

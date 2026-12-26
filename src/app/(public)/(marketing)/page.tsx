@@ -1,12 +1,13 @@
-import HeroSection from '@/components/modules/homepage/hero/Hero';
-import React from 'react';
+import FeaturedTurfs from "@/components/modules/homepage/FeaturedTurfs";
+import HeroSection from "@/components/modules/homepage/hero/Hero";
 
 const HomePage = () => {
-    return (
-        <div>
-            <HeroSection/>
-        </div>
-    );
+  return (
+    <>
+      <HeroSection />
+      <FeaturedTurfs />
+    </>
+  );
 };
 
 export default HomePage;

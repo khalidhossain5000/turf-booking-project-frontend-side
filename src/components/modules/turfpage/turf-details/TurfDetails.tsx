@@ -148,13 +148,19 @@ const TurfDetails = ({ id }: IProps) => {
   };
 
   const handlePay = () => {
-     if(booking){
-        makePayment( booking?.id as string ,
+     if(booking && !paymentPending){
+        makePayment(booking.id,
       {
         onSuccess: (res) => {
-          console.log(res,"make payment res this is")
-          toast.success( "Payment is created,You will be redirected Soon");
-           window.location.assign(res.data.paymentGatewayUrl);
+          const paymentGatewayUrl = res.data?.paymentGatewayUrl;
+
+          if (typeof paymentGatewayUrl !== "string" || !paymentGatewayUrl) {
+            toast.error("Could not retrieve the payment link. Please try again.");
+            return;
+          }
+
+          toast.success("Payment is created. Redirecting to checkout...");
+          window.location.assign(paymentGatewayUrl);
         },
         onError: (err) => {
           const message =
@@ -269,8 +275,22 @@ const TurfDetails = ({ id }: IProps) => {
                   {booking.date.slice(0, 10)}, {formatSlot(booking.startHour, booking.endHour)}
                 </p>
               </div>
-              <Button onClick={handlePay} className="h-11 w-full cursor-pointer rounded-xl font-semibold">
-                Pay now ৳{booking.amount.toLocaleString("en-US")}
+              <Button
+                type="button"
+                onClick={handlePay}
+                disabled={paymentPending}
+                aria-live="polite"
+                className="h-11 w-full cursor-pointer rounded-xl font-semibold"
+              >
+                {paymentPending && (
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="size-4 animate-spin"
+                  />
+                )}
+                {paymentPending
+                  ? "Redirecting to checkout..."
+                  : `Pay now ৳${booking.amount.toLocaleString("en-US")}`}
               </Button>
             </div>
           ) : (

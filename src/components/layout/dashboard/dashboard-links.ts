@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   MapPin,
   Plus,
+  Users,
 } from "lucide-react";
 import type { TUserRole } from "@/types";
 
@@ -35,6 +36,11 @@ const dashboardLinks: Record<TUserRole, DashboardLinkBuilder> = {
   ],
   ADMIN: (roleBaseLink) => [
     { label: "Dashboard", href: roleBaseLink, icon: LayoutDashboard },
+    {
+      label: "Manage users",
+      href: `${roleBaseLink}/manage-users`,
+      icon: Users,
+    },
   ],
 };
 

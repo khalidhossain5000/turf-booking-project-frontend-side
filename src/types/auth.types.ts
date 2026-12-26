@@ -24,6 +24,29 @@ export interface IUpdateUserStatus {
     status:"BANNED" | "ACTIVE"
 }
 
+export interface IAdminUsersQuery {
+  page?: number;
+  limit?: number;
+}
+
+export interface IAdminUsersResponse {
+  success: boolean;
+  message: string;
+  data: IUser[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface IUpdateUserStatusResponse {
+  success: boolean;
+  message: string;
+  data: IUser;
+}
+
 
 export interface IRegisterPayload {
     name:string;

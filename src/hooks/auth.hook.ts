@@ -1,5 +1,14 @@
-import { getMe, googleLogin, registerUser, userLogin, userLogout } from "@/api"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import {
+    getAllUsers,
+    getMe,
+    googleLogin,
+    registerUser,
+    updateUserStatus,
+    userLogin,
+    userLogout,
+} from "@/api"
+import type { IAdminUsersQuery } from "@/types"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export function useLogin(){
     return useMutation({
@@ -37,5 +46,28 @@ export function useGetMe(){
         queryKey:["user"],
         queryFn:getMe,
         retry:false
+    })
+}
+
+export function useGetAllUsers({
+    page = 1,
+    limit = 10,
+}: IAdminUsersQuery = {}) {
+    const pagination = { page, limit }
+
+    return useQuery({
+        queryKey: ["admin-users", pagination],
+        queryFn: () => getAllUsers(pagination),
+    })
+}
+
+export function useUpdateUserStatus() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: updateUserStatus,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["admin-users"] })
+        },
     })
 }
